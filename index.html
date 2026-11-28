@@ -444,7 +444,7 @@ const G={
  lashes:{label:'Kirpik',items:[['on','Belirgin'],['none','Doğal']]},
  brow:{label:'Kaş',items:[['soft','Yumuşak'],['straight','Düz'],['thick','Kalın'],['thin','İnce']]},
  mouth:{label:'İfade',items:[['smile','Gülümseme'],['neutral','Sakin'],['happy','Neşeli'],['smirk','Muzip'],['wow','Şaşkın']]},
- hairStyle:{label:'Saç modeli',items:[['short','Kısa'],['bob','Küt'],['long','Uzun'],['ponytail','At kuyruğu'],['braid','Örgü'],['bun','Topuz']]},
+ hairStyle:{label:'Saç modeli',items:[['short','Kısa'],['bob','Küt'],['long','Uzun'],['ponytail','At kuyruğu'],['braid','Örgü'],['bun','Topuz'],['sidePony','Yan Örgü'],['doubleBun','İkiz Topuz']]},
  hairType:{label:'Saç tipi',items:[['straight','Düz'],['wavy','Dalgalı'],['curly','Kıvırcık']]},
  hairColor:{label:'Saç rengi',color:true,items:[['#2b211e','Siyah'],['#493027','Koyu kahve'],['#6b4026','Kestane'],['#a8743f','Kumral'],['#d9b36c','Sarı'],['#a2452d','Kızıl'],['#9a9a9e','Gri'],['#d98fa8','Pembe']]},
  hijabStyle:{label:'Başörtüsü',items:[['none','Yok'],['classic','Klasik'],['short','Kısa'],['wrap','Sarma']]},
@@ -454,128 +454,138 @@ const G={
  earrings:{label:'Küpe',items:[['none','Yok'],['stud','Tek taş'],['hoop','Halka']]},
  hairAcc:{label:'Saç aksesuarı',items:[['none','Yok'],['bow','Fiyonk'],['clip','Toka'],['flower','Çiçek'],['band','Saç bandı']]},
  accColor:{label:'Aksesuar rengi',color:true,show:a=>a.hairAcc!=='none',items:[['#c77d83','Gül'],['#c0463d','Kırmızı'],['#6d8fb5','Mavi'],['#e0b94f','Sarı'],['#8977ad','Lila'],['#f4efe8','Beyaz'],['#2f2f36','Siyah']]},
- clothesType:{label:'Kıyafet',items:[['tshirt','Tişört'],['hoodie','Kapüşonlu'],['shirt','Gömlek'],['sweater','Boğazlı kazak']]},
+ clothesType:{label:'Kıyafet',items:[['tshirt','Tişört'],['hoodie','Kapüşonlu'],['shirt','Gömlek'],['sweater','Boğazlı kazak'],['frill','Fırfırlı'],['dress','Elbise']]},
  clothesColor:{label:'Kıyafet rengi',color:true,items:[['#c98255','Karamel'],['#6d8fb5','Mavi'],['#c98a9a','Gül'],['#8977ad','Lila'],['#718a70','Adaçayı'],['#e2c6a0','Krem'],['#3d4f6e','Lacivert'],['#b5524a','Kırmızı'],['#2f2f36','Siyah']]}
 };
 const TABS=[['Ten ve yüz',['skin','faceShape','blush','freckles']],['Göz ve ifade',['eyeShape','eyeColor','lashes','brow','mouth']],['Saç',['hairStyle','hairType','hairColor']],['Başörtüsü',['hijabStyle','hijabColor']],['Aksesuar',['glasses','glassesColor','earrings','hairAcc','accColor']],['Kıyafet',['clothesType','clothesColor']]];
-const DEFAULT_AVATAR={skin:'#fbe0cf',faceShape:'round',blush:'on',freckles:'none',eyeShape:'big',eyeColor:'#49352c',lashes:'on',brow:'soft',mouth:'smile',hairStyle:'braid',hairType:'straight',hairColor:'#6b4026',hijabStyle:'none',hijabColor:'#d7a88b',glasses:'none',glassesColor:'#3b3138',earrings:'none',hairAcc:'bow',accColor:'#c77d83',clothesType:'shirt',clothesColor:'#c98a9a'};
+const DEFAULT_AVATAR={skin:'#fbe0cf',faceShape:'oval',blush:'on',freckles:'none',eyeShape:'big',eyeColor:'#49352c',lashes:'on',brow:'soft',mouth:'smile',hairStyle:'braid',hairType:'straight',hairColor:'#a8743f',hijabStyle:'none',hijabColor:'#d7a88b',glasses:'none',glassesColor:'#3b3138',earrings:'none',hairAcc:'bow',accColor:'#6d8fb5',clothesType:'shirt',clothesColor:'#e2c6a0'};
 
 function shade(hex,p){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=p<0?0:255,q=Math.abs(p);r=Math.round((t-r)*q+r);g=Math.round((t-g)*q+g);b=Math.round((t-b)*q+b);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 
 function normalizeAvatar(a){
  a=a||{};const o={...DEFAULT_AVATAR};
  Object.keys(DEFAULT_AVATAR).forEach(k=>{if(a[k]!=null&&a[k]!=='')o[k]=a[k]});
- if(a.hair&&!a.hairColor)o.hairColor=a.hair;
- if(a.eyes&&!a.eyeColor)o.eyeColor=a.eyes;
- if(a.clothes&&!a.clothesColor)o.clothesColor=a.clothes;
- if(a.expression&&!a.mouth)o.mouth=({smile:'smile',neutral:'neutral',happy:'happy'})[a.expression]||'smile';
  Object.keys(G).forEach(k=>{if(!G[k].items.some(i=>i[0]===o[k]))o[k]=DEFAULT_AVATAR[k]});
  return o;
 }
 
-/* ---- CHIBI AVATAR ÇİZİMİ (Sıfırdan) ---- */
+/* ---- CHIBI AVATAR ÇİZİMİ (Detaylı Vektör) ---- */
 function avatarSvg(a,crop){
  a=normalizeAvatar(a);
- const skin=a.skin, skinD=shade(skin,-.15), skinL=shade(skin,.2);
- const hair=a.hairColor, hairD=shade(hair,-.25), hairL=shade(hair,.35);
- const hj=a.hijabStyle!=='none';
- const hijabColor=a.hijabColor, hijabD=shade(hijabColor,-.2), hijabL=shade(hijabColor,.3);
- const cloth=a.clothesColor, clothD=shade(cloth,-.2);
- const ink='#4a3b32'; // Kawaii çizim rengi (kahverengimsi siyah)
+ const skin=a.skin, skinD=shade(skin,-.12), skinDD=shade(skin,-.28), skinL=shade(skin,.25);
+ const hair=a.hairColor, hairD=shade(hair,-.25), hairL=shade(hair,.35), hairLL=shade(hair,.5);
+ const ink='#3e2e24'; // Çizgi rengi
 
  let s='';
 
- /* 1. Saç (Arka Katman) */
- if(!hj){
+ /* 1. Saç Arka Katman */
+ if(a.hijabStyle==='none'){
   const st=a.hairStyle;
-  s+=`<path d="M40 140 Q30 40 100 30 Q170 40 160 140 Q160 160 140 160 L60 160 Q40 160 40 140Z" fill="${hair}"/>`;
-  if(st==='long'||st==='braid'){
-   s+=`<path d="M50 140 Q40 200 50 230 Q70 230 80 200 L80 140Z" fill="${hair}"/>`;
-   s+=`<path d="M150 140 Q160 200 150 230 Q130 230 120 200 L120 140Z" fill="${hair}"/>`;
-  }
-  if(st==='ponytail'){
-   s+=`<path d="M140 60 Q190 50 180 120 Q170 160 150 170 Q160 120 140 80Z" fill="${hair}"/>`;
-  }
-  if(st==='bun'){
-   s+=`<circle cx="100" cy="25" r="25" fill="${hair}"/>`;
+  if(st==='short'){
+   s+=`<path d="M45 110 Q30 50 100 30 Q170 50 155 110 Q160 140 140 150 L60 150 Q40 140 45 110Z" fill="${hair}"/>`;
+  }else if(st==='bob'){
+   s+=`<path d="M35 150 Q20 50 100 30 Q180 50 165 150 Q160 170 140 170 L60 170 Q40 170 35 150Z" fill="${hair}"/>`;
+   s+=`<path d="M50 150 Q40 190 50 210 L80 200 L80 150Z" fill="${hair}"/>`;
+   s+=`<path d="M150 150 Q160 190 150 210 L120 200 L120 150Z" fill="${hair}"/>`;
+  }else if(st==='long'){
+   s+=`<path d="M35 150 Q20 50 100 30 Q180 50 165 150 Q170 230 130 240 L70 240 Q30 230 35 150Z" fill="${hair}"/>`;
+  }else if(st==='ponytail'){
+   s+=`<path d="M45 110 Q30 50 100 30 Q170 50 155 110 Q160 140 140 150 L60 150 Q40 140 45 110Z" fill="${hair}"/>`;
+   s+=`<path d="M140 70 Q190 40 180 120 Q170 180 140 190 Q160 120 140 90Z" fill="${hair}"/>`;
+  }else if(st==='braid'){
+   s+=`<path d="M45 110 Q30 50 100 30 Q170 50 155 110 Q160 140 140 150 L60 150 Q40 140 45 110Z" fill="${hair}"/>`;
+   // Sol örgü
+   s+=`<g transform="translate(45, 130)">`;
+   for(let i=0;i<5;i++) s+=`<ellipse cx="${i%2?4:-4}" cy="${i*14}" rx="12" ry="10" fill="${i%2?hair:hairD}"/>`;
+   s+=`<circle cx="0" cy="70" r="6" fill="${a.accColor}"/></g>`;
+   // Sağ örgü
+   s+=`<g transform="translate(155, 130)">`;
+   for(let i=0;i<5;i++) s+=`<ellipse cx="${i%2?-4:4}" cy="${i*14}" rx="12" ry="10" fill="${i%2?hair:hairD}"/>`;
+   s+=`<circle cx="0" cy="70" r="6" fill="${a.accColor}"/></g>`;
+  }else if(st==='bun'){
+   s+=`<circle cx="100" cy="25" r="28" fill="${hair}"/>`;
+   s+=`<path d="M45 110 Q30 50 100 30 Q170 50 155 110 Q160 140 140 150 L60 150 Q40 140 45 110Z" fill="${hair}"/>`;
+  }else if(st==='sidePony'){
+   s+=`<path d="M45 110 Q30 50 100 30 Q170 50 155 110 Q160 140 140 150 L60 150 Q40 140 45 110Z" fill="${hair}"/>`;
+   s+=`<path d="M150 130 Q190 140 200 210 Q180 230 170 200 Q160 170 140 150Z" fill="${hair}"/>`;
+  }else if(st==='doubleBun'){
+   s+=`<circle cx="45" cy="70" r="22" fill="${hair}"/>`;
+   s+=`<circle cx="155" cy="70" r="22" fill="${hair}"/>`;
+   s+=`<path d="M45 110 Q30 50 100 30 Q170 50 155 110 Q160 140 140 150 L60 150 Q40 140 45 110Z" fill="${hair}"/>`;
   }
  }
 
- /* 2. Başörtüsü (Arka) */
- if(hj){
-  s+=`<path d="M40 140 Q30 40 100 30 Q170 40 160 140 Q165 190 150 230 L50 230 Q35 190 40 140Z" fill="${hijabD}"/>`;
+ /* 2. Başörtüsü Arka */
+ if(a.hijabStyle!=='none'){
+  s+=`<path d="M35 150 Q20 50 100 30 Q180 50 165 150 Q170 200 150 240 L50 240 Q30 200 35 150Z" fill="${shade(a.hijabColor,-.15)}"/>`;
  }
 
- /* 3. Kıyafet */
- s+=`<path d="M30 240 Q40 180 80 170 L120 170 Q160 180 170 240Z" fill="${cloth}"/>`;
+ /* 3. Vücut ve Kıyafet */
+ const c=a.clothesColor,cD=shade(c,-.2),cL=shade(c,.2);
+ s+=`<path d="M25 240 Q40 170 80 165 L120 165 Q160 170 175 240Z" fill="${c}"/>`;
  if(a.clothesType==='shirt'){
-  s+=`<path d="M80 170 L100 195 L120 170Z" fill="${skin}"/>`; // Boyun açıklığı
-  s+=`<path d="M80 170 L100 195 L85 210 Z" fill="#fff" stroke="${clothD}" stroke-width="2"/>`; // Yaka sol
-  s+=`<path d="M120 170 L100 195 L115 210 Z" fill="#fff" stroke="${clothD}" stroke-width="2"/>`; // Yaka sağ
-  s+=`<path d="M100 195 L100 240" stroke="${clothD}" stroke-width="2"/>`; // Düğme yeri
- }
- if(a.clothesType==='hoodie'){
-  s+=`<path d="M80 170 Q100 200 120 170Z" fill="${skin}"/>`;
-  s+=`<path d="M80 170 Q100 200 120 170" stroke="${clothD}" stroke-width="4" fill="none"/>`;
-  s+=`<path d="M80 180 Q100 210 120 180 L120 185 Q100 215 80 185 Z" fill="${clothD}"/>`; // Kapüşon
+  s+=`<path d="M85 165 L100 185 L115 165Z" fill="${skin}"/>`; // Boyun
+  s+=`<path d="M85 165 L100 185 L80 200 Z" fill="#fff" stroke="${cD}" stroke-width="2"/>`; // Yaka
+  s+=`<path d="M115 165 L100 185 L120 200 Z" fill="#fff" stroke="${cD}" stroke-width="2"/>`;
+  s+=`<path d="M100 185 L100 240" stroke="${cD}" stroke-width="2"/>`;
+ }else if(a.clothesType==='frill'){
+  s+=`<path d="M80 165 Q100 190 120 165Z" fill="${skin}"/>`;
+  s+=`<path d="M60 180 Q100 210 140 180 L145 200 Q100 230 55 200Z" fill="${cL}" stroke="${cD}" stroke-width="2"/>`; // Fırfır
+  s+=`<circle cx="100" cy="175" r="4" fill="#c77d83"/>`; // Kravat
+ }else if(a.clothesType==='hoodie'){
+  s+=`<path d="M80 165 Q100 200 120 165Z" fill="${skin}"/>`;
+  s+=`<path d="M80 165 Q100 200 120 165" stroke="${cD}" stroke-width="4" fill="none"/>`;
+  s+=`<path d="M80 180 Q100 210 120 180 L120 185 Q100 215 80 185 Z" fill="${cD}"/>`;
  }
 
  /* 4. Boyun */
- s+=`<path d="M85 150 L85 180 L115 180 L115 150Z" fill="${skinD}"/>`;
+ s+=`<path d="M90 150 L90 175 L110 175 L110 150Z" fill="${skinD}"/>`;
 
- /* 5. Yüz (Chibi Tarzı) */
- // Yüz ana hatları
- const faceRx = a.faceShape==='round'? 45 : a.faceShape==='long'? 38 : 42;
+ /* 5. Yüz */
+ const faceRx = a.faceShape==='round'? 46 : a.faceShape==='long'? 38 : 42;
  const faceRy = a.faceShape==='round'? 42 : a.faceShape==='long'? 50 : 46;
  s+=`<ellipse cx="100" cy="95" rx="${faceRx}" ry="${faceRy}" fill="${skin}"/>`;
- s+=`<ellipse cx="100" cy="95" rx="${faceRx}" ry="${faceRy}" fill="none" stroke="${ink}" stroke-width="2.5"/>`;
+ s+=`<ellipse cx="100" cy="95" rx="${faceRx}" ry="${faceRy}" fill="none" stroke="${ink}" stroke-width="2"/>`;
 
  /* 6. Kulaklar */
- if(!hj){
+ if(a.hijabStyle==='none'){
   s+=`<ellipse cx="${100-faceRx}" cy="100" rx="8" ry="12" fill="${skin}" stroke="${ink}" stroke-width="2"/>`;
   s+=`<ellipse cx="${100+faceRx}" cy="100" rx="8" ry="12" fill="${skin}" stroke="${ink}" stroke-width="2"/>`;
  }
 
- /* 7. Allık ve Çil */
+ /* 7. Allık */
  if(a.blush==='on'){
-  s+=`<ellipse cx="${100-faceRx+10}" cy="115" rx="12" ry="7" fill="#ff8a8a" opacity="0.4"/>`;
-  s+=`<ellipse cx="${100+faceRx-10}" cy="115" rx="12" ry="7" fill="#ff8a8a" opacity="0.4"/>`;
- }
- if(a.freckles==='on'){
-  [[-15,105],[-20,110],[-15,115],[15,105],[20,110],[15,115]].forEach(p=>{
-   s+=`<circle cx="${100+p[0]}" cy="${p[1]}" r="1.5" fill="${ink}" opacity="0.5"/>`;
-  });
+  s+=`<ellipse cx="${100-faceRx+8}" cy="115" rx="14" ry="8" fill="#ff8a8a" opacity="0.4"/>`;
+  s+=`<ellipse cx="${100+faceRx-8}" cy="115" rx="14" ry="8" fill="#ff8a8a" opacity="0.4"/>`;
  }
 
- /* 8. Gözler (Büyük, parlak Kawaii gözleri) */
+ /* 8. Gözler (Işıltılı Chibi) */
  const eyeY = 100;
- const eyeX_L = 100 - faceRx*0.45;
- const eyeX_R = 100 + faceRx*0.45;
- const eyeRX = a.eyeShape==='big'? 14 : a.eyeShape==='round'? 12 : 10;
- const eyeRY = a.eyeShape==='big'? 16 : a.eyeShape==='round'? 14 : 12;
+ const eyeX_L = 100 - faceRx*0.5;
+ const eyeX_R = 100 + faceRx*0.5;
+ const eyeRX = a.eyeShape==='big'? 15 : a.eyeShape==='round'? 13 : 11;
+ const eyeRY = a.eyeShape==='big'? 17 : a.eyeShape==='round'? 15 : 13;
 
  const drawEye = (cx) => `
   <ellipse cx="${cx}" cy="${eyeY}" rx="${eyeRX}" ry="${eyeRY}" fill="${ink}"/>
   <ellipse cx="${cx}" cy="${eyeY}" rx="${eyeRX-1}" ry="${eyeRY-1}" fill="${a.eyeColor}"/>
-  <ellipse cx="${cx}" cy="${eyeY}" rx="${eyeRX*0.5}" ry="${eyeRY*0.5}" fill="#1a1110"/>
-  <!-- Göz parlaması -->
-  <ellipse cx="${cx-3}" cy="${eyeY-5}" rx="4" ry="5" fill="#fff" transform="rotate(-20 ${cx-3} ${eyeY-5})"/>
-  <circle cx="${cx+4}" cy="${eyeY+4}" r="2" fill="#fff"/>
-  <!-- Kirpikler -->
-  <path d="M${cx-eyeRX} ${eyeY-eyeRY/2} Q${cx} ${eyeY-eyeRY*1.5} ${cx+eyeRX} ${eyeY-eyeRY/2}" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>
-  ${a.lashes==='on'? `<path d="M${cx-eyeRX} ${eyeY} L${cx-eyeRX-5} ${eyeY-3} M${cx+eyeRX} ${eyeY} L${cx+eyeRX+5} ${eyeY-3}" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>` : ''}
+  <ellipse cx="${cx}" cy="${eyeY+2}" rx="${eyeRX*0.6}" ry="${eyeRY*0.6}" fill="${shade(a.eyeColor,-.4)}"/>
+  <ellipse cx="${cx-4}" cy="${eyeY-6}" rx="4.5" ry="6" fill="#fff" transform="rotate(-20 ${cx-4} ${eyeY-6})"/>
+  <circle cx="${cx+5}" cy="${eyeY+5}" r="2.5" fill="#fff"/>
+  <path d="M${cx-eyeRX} ${eyeY-eyeRY/2} Q${cx} ${eyeY-eyeRY*1.3} ${cx+eyeRX} ${eyeY-eyeRY/2}" stroke="${ink}" stroke-width="4" fill="none" stroke-linecap="round"/>
+  ${a.lashes==='on'? `<path d="M${cx-eyeRX} ${eyeY} L${cx-eyeRX-6} ${eyeY-4} M${cx+eyeRX} ${eyeY} L${cx+eyeRX+6} ${eyeY-4}" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>` : ''}
  `;
  s+=drawEye(eyeX_L)+drawEye(eyeX_R);
 
  /* 9. Kaşlar */
- const browY = eyeY - eyeRY - 8;
- const bw = 12;
+ const browY = eyeY - eyeRY - 6;
+ const bw = 14;
  s+=`<path d="M${eyeX_L-bw/2} ${browY+3} Q${eyeX_L} ${browY-4} ${eyeX_L+bw/2} ${browY+3}" stroke="${ink}" stroke-width="${a.brow==='thick'?4:2.5}" fill="none" stroke-linecap="round"/>`;
  s+=`<path d="M${eyeX_R-bw/2} ${browY+3} Q${eyeX_R} ${browY-4} ${eyeX_R+bw/2} ${browY+3}" stroke="${ink}" stroke-width="${a.brow==='thick'?4:2.5}" fill="none" stroke-linecap="round"/>`;
 
  /* 10. Burun ve Ağız */
  s+=`<path d="M98 115 Q100 117 102 115" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
- const mouthY = 128;
+ const mouthY = 126;
  if(a.mouth==='smile'||a.mouth==='happy'){
   s+=`<path d="M95 ${mouthY} Q100 ${mouthY+8} 105 ${mouthY}" stroke="${ink}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
  }else if(a.mouth==='neutral'){
@@ -584,46 +594,27 @@ function avatarSvg(a,crop){
   s+=`<ellipse cx="100" cy="${mouthY}" rx="4" ry="5" fill="${ink}"/>`;
  }
 
- /* 11. Saç (Ön Katman ve Detaylar) */
- if(!hj){
+ /* 11. Saç Ön Katman */
+ if(a.hijabStyle==='none'){
   const st=a.hairStyle;
-  // Perçemler
   s+=`<path d="M${100-faceRx} 70 Q100 20 ${100+faceRx} 70 Q${100+faceRx-15} 50 100 40 Q${100-faceRx+15} 50 ${100-faceRx} 70 Z" fill="${hair}"/>`;
-  
-  // Örgüler (Braid)
   if(st==='braid'){
-   s+=`<g transform="translate(${100-faceRx-5}, 150)"><rect x="-8" y="0" width="16" height="60" rx="8" fill="${hair}"/>`;
-   for(let i=0;i<4;i++) s+=`<ellipse cx="0" cy="${10+i*14}" rx="10" ry="7" fill="${hairD}"/>`;
-   s+=`<circle cx="0" cy="60" r="6" fill="${a.accColor}"/></g>`;
-   s+=`<g transform="translate(${100+faceRx+5}, 150)"><rect x="-8" y="0" width="16" height="60" rx="8" fill="${hair}"/>`;
-   for(let i=0;i<4;i++) s+=`<ellipse cx="0" cy="${10+i*14}" rx="10" ry="7" fill="${hairD}"/>`;
-   s+=`<circle cx="0" cy="60" r="6" fill="${a.accColor}"/></g>`;
-  }
-  
-  // Topuzlar (Bun)
-  if(st==='bun'){
-   s+=`<circle cx="${100-faceRx+5}" cy="60" r="18" fill="${hair}" stroke="${hairD}" stroke-width="2"/>`;
-   s+=`<circle cx="${100+faceRx-5}" cy="60" r="18" fill="${hair}" stroke="${hairD}" stroke-width="2"/>`;
+   s+=`<path d="M${100-faceRx} 70 Q80 40 100 30 Q120 40 ${100+faceRx} 70" stroke="${hairL}" stroke-width="3" fill="none"/>`;
   }
  }
 
- /* 12. Başörtüsü (Ön Katman - Yüzü çerçeveleyen) */
- if(hj){
-  const orx = faceRx + 3, ory = faceRy + 3;
-  // Kumaş yüzü sarsın
-  s+=`<path fill-rule="evenodd" fill="${hijabColor}" d="M40 140 Q30 40 100 30 Q170 40 160 140 Q165 190 150 230 L50 230 Q35 190 40 140Z M${100-orx} 95 a${orx} ${ory} 0 1 0 ${2*orx} 0 a${orx} ${ory} 0 1 0 ${-2*orx} 0Z"/>`;
-  // Yüzün etrafındaki ince kenar
-  s+=`<ellipse cx="100" cy="95" rx="${orx}" ry="${ory}" fill="none" stroke="${hijabD}" stroke-width="2"/>`;
-  // Kumaş kıvrımları
-  s+=`<path d="M50 60 Q80 35 120 45" stroke="${hijabL}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  s+=`<path d="M40 120 Q35 150 50 190" stroke="${hijabD}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  s+=`<path d="M160 120 Q165 150 150 190" stroke="${hijabD}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+ /* 12. Başörtüsü Ön */
+ if(a.hijabStyle!=='none'){
+  const orx = faceRx + 4, ory = faceRy + 4;
+  s+=`<path fill-rule="evenodd" fill="${a.hijabColor}" d="M35 150 Q20 50 100 30 Q180 50 165 150 Q170 200 150 240 L50 240 Q30 200 35 150Z M${100-orx} 95 a${orx} ${ory} 0 1 0 ${2*orx} 0 a${orx} ${ory} 0 1 0 ${-2*orx} 0Z"/>`;
+  s+=`<ellipse cx="100" cy="95" rx="${orx}" ry="${ory}" fill="none" stroke="${shade(a.hijabColor,-.2)}" stroke-width="2"/>`;
+  s+=`<path d="M50 60 Q80 35 120 45" stroke="${shade(a.hijabColor,.3)}" stroke-width="3" fill="none"/>`;
  }
 
  /* 13. Aksesuarlar */
  if(a.hairAcc==='bow'){
-  const by = hj? 40 : 50;
-  const bx = hj? 130 : 100+faceRx-10;
+  const bx = a.hijabStyle!=='none'? 130 : 100+faceRx-15;
+  const by = a.hijabStyle!=='none'? 40 : 40;
   s+=`<g transform="translate(${bx}, ${by}) rotate(-15)">
    <path d="M0 0 L-15 -10 Q-18 0 -15 10 Z" fill="${a.accColor}" stroke="${ink}" stroke-width="2"/>
    <path d="M0 0 L15 -10 Q18 0 15 10 Z" fill="${a.accColor}" stroke="${ink}" stroke-width="2"/>
@@ -632,14 +623,13 @@ function avatarSvg(a,crop){
  }
 
  if(a.glasses!=='none'){
-  const gy = eyeY;
-  const gColor = a.glassesColor;
+  const gy = eyeY, gC = a.glassesColor;
   const drawLens = (cx) => {
-   if(a.glasses==='round') return `<circle cx="${cx}" cy="${gy}" r="${eyeRX+4}" fill="none" stroke="${gColor}" stroke-width="3"/>`;
-   return `<rect x="${cx-eyeRX-4}" y="${gy-eyeRY-2}" width="${(eyeRX+4)*2}" height="${(eyeRY+2)*2}" rx="6" fill="none" stroke="${gColor}" stroke-width="3"/>`;
+   if(a.glasses==='round') return `<circle cx="${cx}" cy="${gy}" r="${eyeRX+4}" fill="none" stroke="${gC}" stroke-width="3"/>`;
+   return `<rect x="${cx-eyeRX-4}" y="${gy-eyeRY-2}" width="${(eyeRX+4)*2}" height="${(eyeRY+2)*2}" rx="6" fill="none" stroke="${gC}" stroke-width="3"/>`;
   };
   s+=drawLens(eyeX_L)+drawLens(eyeX_R);
-  s+=`<path d="M${eyeX_L+eyeRX+4} ${gy} L${eyeX_R-eyeRX-4} ${gy}" stroke="${gColor}" stroke-width="3"/>`;
+  s+=`<path d="M${eyeX_L+eyeRX+4} ${gy} L${eyeX_R-eyeRX-4} ${gy}" stroke="${gC}" stroke-width="3"/>`;
  }
 
  return `<svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chibi Avatar">${s}</svg>`;
@@ -722,8 +712,7 @@ function renderAvEditor(keepScroll){
  $('avPreview').innerHTML=avatarSvg(avDraft);
  $('avTabs').querySelectorAll('.av-tab').forEach((b,i)=>b.classList.toggle('sel',i===avTab));
  let html='';
- if(TABS[avTab][0]==='Saç'&&avDraft.hijabStyle!=='none')html+=`<div class="hint">Başörtüsü seçili olduğu için saçın görünmüyor. Saçını görmek için Başörtüsü sekmesinden "Yok" seç.</div>`;
- if(TABS[avTab][0]==='Aksesuar'&&avDraft.hijabStyle!=='none')html+=`<div class="hint">Başörtüsü açıkken küpe ve saç bandı görünmez.</div>`;
+ if(TABS[avTab][0]==='Saç'&&avDraft.hijabStyle!=='none')html+=`<div class="hint">Başörtüsü seçili olduğu için saçın görünmüyor.</div>`;
  TABS[avTab][1].forEach(k=>{
   const g=G[k];if(g.show&&!g.show(avDraft))return;
   html+=`<div class="opt-group"><div class="opt-label">${g.label}</div>`+(g.color
@@ -739,7 +728,6 @@ function openAvatarEditor(first){
 }
 function randomAvatar(){
  const a={};Object.keys(G).forEach(k=>{const it=G[k].items;a[k]=it[Math.floor(Math.random()*it.length)][0]});
- if(a.hijabStyle!=='none'&&Math.random()>.35)a.hijabStyle='none';
  return a;
 }
 $('avTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;avTab=Number(b.dataset.tab);renderAvEditor()});
